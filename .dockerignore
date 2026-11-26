@@ -1,0 +1,13 @@
+.git
+.angular
+.claude
+.vscode
+node_modules
+dist
+out-tsc
+test-results
+tmp
+.env
+.env.*
+*.log
+*.gguf

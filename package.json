@@ -9,6 +9,9 @@
     "start:all": "concurrently -k -n llama,runtime,ui -c magenta,blue,green \"pnpm run start:llama\" \"pnpm run start:runtime\" \"pnpm run start:ui\"",
     "start:all:openrouter": "COPILOT_MODEL_PROVIDER=openrouter concurrently -k -n runtime,ui -c blue,green \"pnpm run start:runtime\" \"pnpm run start:ui\"",
     "build": "ng build",
+    "start": "tsx server/db/migrate.ts && tsx server/index.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx server/db/migrate.ts",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:integration": "playwright test --config playwright.config.ts"
@@ -26,10 +29,14 @@
     "@copilotkit/angular": "^0.5.3",
     "@copilotkit/runtime": "^1.79.0",
     "@hono/node-server": "^2.1.5",
+    "better-auth": "^1.7.28",
     "dotenv": "^18.0.8",
+    "drizzle-orm": "^0.45.4",
     "hono": "^4.13.13",
+    "postgres": "^4.1.1",
     "rxjs": "~7.8.2",
     "tslib": "^2.3.0",
+    "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -42,10 +49,10 @@
     "@types/node": "^26.6.5",
     "concurrently": "^10.0.6",
     "daisyui": "^5.7.50",
+    "drizzle-kit": "^0.31.11",
     "postcss": "^8.5.30",
     "prettier": "^3.9.10",
     "tailwindcss": "^4.3.3",
-    "tsx": "^4.23.15",
     "typescript": "~6.0.2"
   },
   "pnpm": {

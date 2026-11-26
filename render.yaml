@@ -1,0 +1,30 @@
+# Render Blueprint: one Docker web service that serves the Angular app and the
+# API. Values marked `sync: false` are asked for when you create the Blueprint
+# in the Render dashboard; they are never stored in this file.
+services:
+  - type: web
+    name: macrotracker
+    runtime: docker
+    plan: free
+    branch: production
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: COPILOT_MODEL_PROVIDER
+        value: openrouter
+      - key: OPENROUTER_MODEL
+        value: google/gemma-4-26b-a4b-it
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      # The service's public URL, e.g. https://macrotracker.onrender.com
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false

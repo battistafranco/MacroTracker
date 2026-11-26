@@ -15,9 +15,22 @@
         [meals]="store.activeMeals()"
         [selectedMealId]="store.selectedMealId()"
         [dayLabel]="store.dayLabel()"
-        (resetDemo)="store.resetDemo()"
+        (resetDemo)="clearMealLog()"
         (mealSelected)="store.selectMeal($event)"
-      />
+      >
+        @if (auth.user(); as user) {
+          <div mqHeaderActions class="flex items-center gap-2">
+            <span class="max-w-48 truncate text-sm text-base-content/70" [title]="user.email">{{ user.name }}</span>
+            <button type="button" class="btn btn-ghost rounded-full border border-base-300/80" (click)="auth.signOut()">
+              Sign out
+            </button>
+          </div>
+        }
+      </mq-dashboard>
+
+      @if (store.syncError(); as error) {
+        <div role="alert" class="alert alert-error">{{ error }}</div>
+      }
 
       <mq-meal-timeline
         [meals]="store.activeMeals()"

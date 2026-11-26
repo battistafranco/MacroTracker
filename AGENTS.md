@@ -25,6 +25,6 @@ Before finishing, run `pnpm build`. Run focused tests relevant to the change
 when available. Do not start or download a model unless the issue explicitly
 requires live-model validation.
 
-## Article chapter override
+## Production branch override
 
-This branch is the cumulative article chapter 6, `activity-messages`. The enabled registrations are intentional and supersede the starting-branch restrictions above. Preserve this chapter boundary.
+This is the `production` branch: article chapter 6, `activity-messages`, plus Google sign-in (Better Auth, `server/auth.ts`, `src/app/auth/`) and a Postgres meal log (Drizzle, `server/db/`, `server/meals-api.ts`). It is no longer an article chapter; the enabled registrations and the server routes beyond the CopilotKit runtime are intentional and supersede the starting-branch restrictions above. Keep the article branches (`article/*`) unchanged.

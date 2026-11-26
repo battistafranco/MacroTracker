@@ -1,12 +1,10 @@
 import { MealAnalysisActivity, mealAnalysisActivityContent, mealAnalysisActivityType } from '../ui/meal-analysis-activity';
 import { MealDraftConfirmation } from '../ui/meal-draft-confirmation';
 import z from 'zod';
-import { HttpClient } from '@angular/common/http';
-import { Service, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { DestroyRef, Service, computed, inject, signal } from '@angular/core';
 import { connectAgentContext, registerFrontendTool, registerHumanInTheLoop, registerRenderActivityMessage, type AttachmentsConfig } from '@copilotkit/angular';
-import { take } from 'rxjs';
 import { MealDraft, mealDraftSchema } from '../../../../contracts/meal-draft-schema';
-import { FriendDayLog } from '../domain/friend-day';
 import {
   FoodItemEdit,
   MacroGoals,
@@ -23,13 +21,11 @@ import {
   getQuestProgress,
   getRemainingMacros,
 } from '../domain/nutrition';
-import {
-  capturedAtForDayOffset,
-  formatQuestDay,
-  questDate,
-  shiftQuestDate,
-} from '../domain/quest-day';
-import { mealLogUrl } from './mock-meals.interceptor';
+import { formatQuestDay, questDate, shiftQuestDate } from '../domain/quest-day';
+import { MealLogApi } from './meal-log-api';
+
+/** Edits like typing servings are saved once they pause for this long. */
+const saveDelayMs = 400;
 
 const initialState: MacroQuestState = {
   activeDate: new Date().toISOString().slice(0, 10),
@@ -46,12 +42,17 @@ const initialState: MacroQuestState = {
 
 /**
  * The meal log. One writable signal holds the state. Everything the screen
- * reads is derived from it.
+ * reads is derived from it. Every change to a meal is saved to the server.
  */
 @Service()
 export class MacroQuestStore {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(MealLogApi);
   private readonly state = signal(initialState);
+  private readonly pendingSaves = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly syncErrorMessage = signal('');
+
+  /** Shown to the user when the server could not load or save the log. */
+  readonly syncError = this.syncErrorMessage.asReadonly();
 
   // state slices
   readonly activeDate = computed(() => this.state().activeDate);
@@ -111,10 +112,15 @@ export class MacroQuestStore {
       component: MealAnalysisActivity,
     });
 
-    this.http
-      .get<FriendDayLog[]>(mealLogUrl)
-      .pipe(take(1))
-      .subscribe((days) => this.applyMealLog(days));
+    this.api.list().subscribe({
+      next: (meals) => this.applyMealLog(meals),
+      error: (error) => this.handleSyncError(error, 'Could not load your meal log. Refresh to try again.'),
+    });
+
+    // Send edits that are still waiting before the page goes away.
+    const flush = () => this.flushSaves();
+    window.addEventListener('pagehide', flush);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('pagehide', flush));
   }
 
   showPreviousDay(): void {
@@ -135,6 +141,7 @@ export class MacroQuestStore {
       activeDate: meal.capturedAt.slice(0, 10),
       analysisStatus: 'ready',
     });
+    this.saveMeal(meal.id, 0);
     return meal;
   }
 
@@ -142,6 +149,7 @@ export class MacroQuestStore {
     this.patchState({
       meals: this.meals().map((meal) => (meal.id === mealId ? { ...meal, title } : meal)),
     });
+    this.saveMeal(mealId);
   }
 
   updateFoodItem({ mealId, itemId, name, calories, protein, carbs, fat }: FoodItemEdit): void {
@@ -165,6 +173,7 @@ export class MacroQuestStore {
             },
       ),
     });
+    this.saveMeal(mealId);
   }
 
   updateServings({ mealId, itemId, servings }: ServingChange): void {
@@ -181,6 +190,7 @@ export class MacroQuestStore {
             },
       ),
     });
+    this.saveMeal(mealId);
   }
 
   confirmMeal(mealId: string): void {
@@ -190,6 +200,7 @@ export class MacroQuestStore {
       ),
       selectedMealId: mealId,
     });
+    this.saveMeal(mealId, 0);
   }
 
   selectMeal(mealId: string): void {
@@ -205,24 +216,23 @@ export class MacroQuestStore {
     });
   }
 
-  resetDemo(): void {
+  /** Deletes every meal in the signed-in user's log. */
+  clearMealLog(): void {
+    this.pendingSaves.forEach((timer) => clearTimeout(timer));
+    this.pendingSaves.clear();
     this.patchState({
       meals: [],
       selectedMealId: '',
       activeDate: questDate(),
       analysisStatus: 'idle',
     });
+    this.api.clear().subscribe({
+      error: (error) => this.handleSyncError(error, 'Could not clear your meal log. Try again.'),
+    });
   }
 
-  private applyMealLog(days: readonly FriendDayLog[]): void {
+  private applyMealLog(meals: MealEntry[]): void {
     const today = questDate();
-    const meals = days.flatMap((day) =>
-      day.meals.map((draft) => ({
-        ...createMeal({ ...draft, notes: '' }),
-        status: 'confirmed' as const,
-        capturedAt: capturedAtForDayOffset(day.dayOffset),
-      })),
-    );
     const firstToday = meals.find((meal) => meal.capturedAt.slice(0, 10) === today);
     this.patchState({
       meals,
@@ -238,6 +248,44 @@ export class MacroQuestStore {
       activeDate,
       selectedMealId: firstMeal?.id ?? '',
     });
+  }
+
+  /** Saves the meal's current state after `delayMs`; newer edits restart the wait. */
+  private saveMeal(mealId: string, delayMs = saveDelayMs): void {
+    clearTimeout(this.pendingSaves.get(mealId));
+    this.pendingSaves.set(
+      mealId,
+      setTimeout(() => this.sendMeal(mealId), delayMs),
+    );
+  }
+
+  private flushSaves(): void {
+    for (const [mealId, timer] of this.pendingSaves) {
+      clearTimeout(timer);
+      const meal = this.meals().find((entry) => entry.id === mealId);
+      if (meal) this.api.saveOnExit(meal);
+    }
+    this.pendingSaves.clear();
+  }
+
+  private sendMeal(mealId: string): void {
+    this.pendingSaves.delete(mealId);
+    const meal = this.meals().find((entry) => entry.id === mealId);
+    if (!meal) return;
+    this.api.save(meal).subscribe({
+      next: () => this.syncErrorMessage.set(''),
+      error: (error) => this.handleSyncError(error, 'Could not save your last change. Try again.'),
+    });
+  }
+
+  private handleSyncError(error: unknown, message: string): void {
+    if (error instanceof HttpErrorResponse && error.status === 401) {
+      // The session expired. Reloading shows the sign-in screen.
+      window.location.assign('/');
+      return;
+    }
+    console.error(error);
+    this.syncErrorMessage.set(message);
   }
 
   private patchState(patch: Partial<MacroQuestState>): void {

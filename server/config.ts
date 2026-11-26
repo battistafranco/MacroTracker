@@ -10,6 +10,31 @@ import "dotenv/config";
 
 export const port = Number(process.env.PORT ?? 3210);
 
+function requireEnv(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`${name} is required (see "Sign-in and database" in README.md).`);
+  return value;
+}
+
+/** Postgres connection string, for example from Neon. */
+export const databaseUrl = requireEnv("DATABASE_URL");
+
+/**
+ * Public URL people open in the browser. Locally that is the Angular dev
+ * server, which proxies /api to this runtime.
+ */
+export const authUrl = (process.env.BETTER_AUTH_URL?.trim() || "http://localhost:4200").replace(
+  /\/$/,
+  "",
+);
+export const authSecret = requireEnv("BETTER_AUTH_SECRET");
+export const googleClientId = requireEnv("GOOGLE_CLIENT_ID");
+export const googleClientSecret = requireEnv("GOOGLE_CLIENT_SECRET");
+
+/** Built Angular app. Served by this runtime when the folder exists. */
+export const staticDir =
+  process.env.STATIC_DIR?.trim() || "dist/angular-a2ui-macroquest/browser";
+
 const modelProviderRaw =
   process.env.COPILOT_MODEL_PROVIDER?.trim().toLowerCase() || "local";
 if (modelProviderRaw !== "local" && modelProviderRaw !== "openrouter") {

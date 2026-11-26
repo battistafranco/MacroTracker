@@ -1,39 +1,26 @@
 /**
- * MacroQuest runtime entrypoint: CopilotRuntime + Hono HTTP server.
+ * MacroQuest server: Google sign-in, the meal log API, the CopilotKit
+ * runtime, and (in production) the built Angular app, all on one origin.
  *
- * This branch serves one built-in chat agent. Config and the agent live in
- * the sibling modules.
+ * Locally, `ng serve` proxies /api to this server, so the browser still sees a
+ * single origin and no CORS setup is needed.
  */
+import { existsSync } from 'node:fs';
 import { serve } from '@hono/node-server';
+import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
-import { cors } from 'hono/cors';
 import { CopilotRuntime, createCopilotRuntimeHandler, InMemoryAgentRunner } from '@copilotkit/runtime/v2';
 import { agent } from './agent';
-import { modelBaseUrl, modelName, modelProvider, port } from './config';
+import { auth, requireUser, type AuthVariables } from './auth';
+import { modelBaseUrl, modelName, modelProvider, port, staticDir } from './config';
+import { mealsApi } from './meals-api';
 
 const runtime = new CopilotRuntime({
   agents: { default: agent },
   runner: new InMemoryAgentRunner(),
 });
 
-const app = new Hono();
-
-app.use(
-  '*',
-  cors({
-    origin: ['http://localhost:4200'],
-    allowMethods: ['GET', 'POST', 'OPTIONS', 'PUT', 'DELETE'],
-    allowHeaders: [
-      'Content-Type',
-      'Authorization',
-      'X-Requested-With',
-      'x-copilotcloud-public-api-key',
-    ],
-    exposeHeaders: ['Content-Type'],
-    credentials: true,
-    maxAge: 86400,
-  }),
-);
+const app = new Hono<{ Variables: AuthVariables }>();
 
 app.get('/health', (c) =>
   c.json({
@@ -46,12 +33,30 @@ app.get('/health', (c) =>
   }),
 );
 
+app.on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw));
+
+app.route('/api/meals', mealsApi);
+
 const copilotHandler = createCopilotRuntimeHandler({
   runtime,
   basePath: '/api/copilotkit',
 });
 
+// Only signed-in users can talk to the agent (and spend model credits).
+// GET /info only lists the agents; the chat requests it before sign-in.
+app.use('/api/copilotkit/*', (c, next) =>
+  c.req.method === 'GET' && c.req.path === '/api/copilotkit/info' ? next() : requireUser(c, next),
+);
 app.all('/api/copilotkit/*', (c) => copilotHandler(c.req.raw));
+
+app.all('/api/*', (c) => c.json({ error: 'Not found.' }, 404));
+
+if (existsSync(staticDir)) {
+  app.use('*', serveStatic({ root: staticDir }));
+  // Single-page app: unknown paths get index.html.
+  app.get('*', serveStatic({ path: `${staticDir}/index.html` }));
+  console.log(`Serving the Angular app from ${staticDir}`);
+}
 
 const server = serve({ fetch: app.fetch, port });
 server.on('error', (error: NodeJS.ErrnoException) => {
@@ -65,7 +70,7 @@ server.on('error', (error: NodeJS.ErrnoException) => {
   throw error;
 });
 
-console.log(`MacroQuest runtime listening at http://127.0.0.1:${port}/api/copilotkit`);
+console.log(`MacroQuest server listening at http://127.0.0.1:${port}`);
 console.log(`Model provider: ${modelProvider}`);
 console.log(`Model endpoint: ${modelBaseUrl}`);
 console.log(`Model name: ${modelName}`);

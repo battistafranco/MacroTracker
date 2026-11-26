@@ -4,10 +4,11 @@
     <p class="text-xs font-bold uppercase tracking-[0.18em] text-base-content/50">Nutrition demo</p>
     <h1 class="text-5xl font-black tracking-tight sm:text-6xl">MacroQuest</h1>
   </div>
-  <div class="flex flex-wrap gap-2">
+  <div class="flex flex-wrap items-center gap-2">
     <button type="button" class="btn btn-ghost rounded-full border border-base-300/80" (click)="resetDemo.emit()">
       Reset
     </button>
+    <ng-content select="[mqHeaderActions]" />
   </div>
 </header>
 

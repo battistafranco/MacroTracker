@@ -50,7 +50,10 @@
                 "input": "public"
               }
             ],
-            "styles": ["node_modules/@copilotkit/angular/dist/styles.css", "src/styles.css"],
+            "styles": [
+              "node_modules/@copilotkit/angular/dist/styles.css",
+              "src/styles.css"
+            ],
             "allowedCommonJsDependencies": [
               "@jetbrains/websandbox",
               "chalk",
@@ -92,7 +95,10 @@
               "buildTarget": "angular-a2ui-macroquest:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          }
         }
       }
     }
