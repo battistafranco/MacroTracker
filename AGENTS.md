@@ -1,30 +1,37 @@
-# MacroQuest implementation guidance
+# MacroTracker implementation guidance
 
-This branch is the talk's starting point. MacroQuest is an Angular 22 meal log
-with a CopilotKit chat. The meal log lives in `MacroQuestStore` as one
-signal. The agent answers from a system prompt only. The state snapshot,
-frontend tools, A2UI, and Open Generative UI are intentionally absent. Add one
-of them only when implementing that beat in `talk-script.md`. Keep
-implementation changes small, visible, and reliable enough for a live talk.
+MacroTracker is an Angular 22 meal log with a CopilotKit chat. Each user signs
+in with Google and their meal log is stored in Postgres.
 
-The Angular feature lives under `src/app/macroquest/`. Preserve its existing
-boundaries: pure nutrition types and calculations belong in `domain/`, the
-meal-log service belongs in `application/`, and standalone Angular UI belongs
-in `ui/`.
+## Structure
 
-The runtime under `server/` is one CopilotKit `BuiltInAgent`. It answers from
-the system prompt and does not define tools. When the frontend later attaches
-a snapshot, that agent includes it on its own.
+- `src/app/macroquest/`: the meal-log feature. Preserve its boundaries: pure
+  nutrition types and calculations belong in `domain/`, the store
+  (`MacroQuestStore`, one signal holding the state) and the API client belong
+  in `application/`, and standalone Angular UI belongs in `ui/`.
+- `src/app/auth/`: Better Auth client (`AuthService`) and the sign-in screen.
+- `contracts/`: Zod schemas shared by the frontend and the server.
+- `server/`: one Hono server.
+  - `auth.ts`: Better Auth with Google sign-in; `requireUser` protects routes.
+  - `meals-api.ts`: `/api/meals`, scoped to the signed-in user.
+  - `agent.ts`: one CopilotKit `BuiltInAgent` with the `analyze_meal` tool,
+    calling OpenRouter.
+  - `db/`: Drizzle schema, client, and migrations.
+  - `index.ts`: mounts the routes and, in production, serves the Angular build.
+
+The browser always talks to the server on the same origin: in development
+through the `ng serve` proxy (`proxy.conf.json`), in production because the
+server serves the app.
+
+## Conventions
 
 Use the repository's Angular 22 and signal-based patterns. Preserve keyboard
-and assistive-technology behavior for UI changes. Do not alter secrets, local
-model files, generated build output, or presentation assets unless the issue
-explicitly requires it.
+and assistive-technology behavior for UI changes. Every `/api` route except
+sign-in and the CopilotKit info request must require a signed-in user, and
+every query must be scoped to that user. Do not alter secrets (`.env`) or
+generated build output.
 
-Before finishing, run `pnpm build`. Run focused tests relevant to the change
-when available. Do not start or download a model unless the issue explicitly
-requires live-model validation.
+After changing `server/db/schema.ts`, run `pnpm db:generate` and commit the new
+migration.
 
-## Production branch override
-
-This is the `production` branch: article chapter 6, `activity-messages`, plus Google sign-in (Better Auth, `server/auth.ts`, `src/app/auth/`) and a Postgres meal log (Drizzle, `server/db/`, `server/meals-api.ts`). It is no longer an article chapter; the enabled registrations and the server routes beyond the CopilotKit runtime are intentional and supersede the starting-branch restrictions above. Keep the article branches (`article/*`) unchanged.
+Before finishing, run `pnpm build`.

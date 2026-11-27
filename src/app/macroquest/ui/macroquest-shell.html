@@ -4,7 +4,7 @@
   >
     <section
       class="flex w-full min-w-0 max-w-6xl flex-col gap-8 xl:w-[72rem] xl:shrink xl:overflow-y-auto"
-      aria-label="MacroQuest dashboard"
+      aria-label="MacroTracker dashboard"
     >
       <mq-dashboard
         [goals]="store.goals()"
@@ -15,7 +15,7 @@
         [meals]="store.activeMeals()"
         [selectedMealId]="store.selectedMealId()"
         [dayLabel]="store.dayLabel()"
-        (resetDemo)="clearMealLog()"
+        (clearLog)="clearMealLog()"
         (mealSelected)="store.selectMeal($event)"
       >
         @if (auth.user(); as user) {
@@ -48,10 +48,8 @@
 
     <aside
       class="copilot-panel flex min-h-150 w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-base-300/70 bg-base-100 shadow-xl xl:h-full xl:w-[30rem]"
-      aria-label="MacroQuest copilot"
+      aria-label="MacroTracker copilot"
     >
-      <mq-demo-meal-plates [chat]="chat()" />
-
       <div class="min-h-0 flex-1 bg-base-100 p-3">
         <copilot-chat [attachments]="store.mealPhotoAttachments" />
       </div>

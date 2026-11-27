@@ -1,5 +1,5 @@
 /**
- * MacroQuest server: Google sign-in, the meal log API, the CopilotKit
+ * MacroTracker server: Google sign-in, the meal log API, the CopilotKit
  * runtime, and (in production) the built Angular app, all on one origin.
  *
  * Locally, `ng serve` proxies /api to this server, so the browser still sees a
@@ -12,7 +12,7 @@ import { Hono } from 'hono';
 import { CopilotRuntime, createCopilotRuntimeHandler, InMemoryAgentRunner } from '@copilotkit/runtime/v2';
 import { agent } from './agent';
 import { auth, requireUser, type AuthVariables } from './auth';
-import { modelBaseUrl, modelName, modelProvider, port, staticDir } from './config';
+import { modelName, port, staticDir } from './config';
 import { mealsApi } from './meals-api';
 
 const runtime = new CopilotRuntime({
@@ -25,10 +25,7 @@ const app = new Hono<{ Variables: AuthVariables }>();
 app.get('/health', (c) =>
   c.json({
     ok: true,
-    runtime: 'macroquest',
-    provider: modelProvider,
-    agent: 'builtin',
-    modelBaseUrl,
+    runtime: 'macrotracker',
     modelName,
   }),
 );
@@ -70,7 +67,5 @@ server.on('error', (error: NodeJS.ErrnoException) => {
   throw error;
 });
 
-console.log(`MacroQuest server listening at http://127.0.0.1:${port}`);
-console.log(`Model provider: ${modelProvider}`);
-console.log(`Model endpoint: ${modelBaseUrl}`);
-console.log(`Model name: ${modelName}`);
+console.log(`MacroTracker server listening at http://127.0.0.1:${port}`);
+console.log(`Model: ${modelName} (OpenRouter)`);

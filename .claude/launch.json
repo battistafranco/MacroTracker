@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "macroquest-ui",
+      "name": "macrotracker-ui",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["run", "start:ui"],
       "port": 4200

@@ -75,7 +75,7 @@ export class MacroQuestStore {
   readonly mealPhotoAttachments = {
     enabled: true,
     accept: 'image/png,image/jpeg,image/webp',
-    // Demo plates in public/meals include ~10MB JPEGs.
+    // Full-resolution phone photos can be close to 10MB.
     maxSize: 12 * 1024 * 1024,
   } satisfies AttachmentsConfig;
 

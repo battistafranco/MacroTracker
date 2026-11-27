@@ -13,7 +13,7 @@ import { AuthService } from './auth.service';
           <p class="text-xs font-bold uppercase tracking-[0.18em] text-base-content/50">
             Nutrition log
           </p>
-          <h1 id="sign-in-title" class="text-4xl font-black tracking-tight">MacroQuest</h1>
+          <h1 id="sign-in-title" class="text-4xl font-black tracking-tight">MacroTracker</h1>
         </div>
         <p class="text-base-content/70">Sign in to keep your meal log between visits.</p>
 

@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "angular-a2ui-macroquest": {
+    "macrotracker": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:class": {
@@ -89,10 +89,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "angular-a2ui-macroquest:build:production"
+              "buildTarget": "macrotracker:build:production"
             },
             "development": {
-              "buildTarget": "angular-a2ui-macroquest:build:development"
+              "buildTarget": "macrotracker:build:development"
             }
           },
           "defaultConfiguration": "development",

@@ -1,18 +1,18 @@
 /**
- * The MacroQuest agent on the talk's starting branch. CopilotKit owns the
+ * The MacroTracker agent. CopilotKit owns the
  * model call and tool selection. Meal analysis is a server-side tool.
  */
 import { BuiltInAgent, defineTool } from '@copilotkit/runtime/v2';
-import { modelApiKey } from './config';
+import { modelApiKey, modelName } from './config';
 import z from 'zod';
-import { analyzeMealToolHandler, ToolExecutionOptions } from './prepared/analyze-meal-handler';
+import { analyzeMealToolHandler, ToolExecutionOptions } from './analyze-meal-handler';
 import { forwardMealAnalysis } from './meal-analysis-activity';
 
 export const agent = new BuiltInAgent({
-  model: `openai/google/gemma-4-26b-a4b-it`,
+  model: `openai/${modelName}`,
   apiKey: modelApiKey,
   prompt:
-    'You are MacroQuest, you are a food logger. Only answer questions about food and similar things.',
+    'You are MacroTracker, you are a food logger. Only answer questions about food and similar things.',
   maxSteps: 2,
   tools: [
     defineTool({

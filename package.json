@@ -1,20 +1,17 @@
 {
-  "name": "angular-a2ui-macroquest",
+  "name": "macrotracker",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
     "start:ui": "ng serve",
     "start:runtime": "cross-env COPILOTKIT_TELEMETRY_DISABLED=true tsx watch server/index.ts",
-    "start:llama": "scripts/start-llama-server.sh",
-    "start:all": "concurrently -k -n llama,runtime,ui -c magenta,blue,green \"pnpm run start:llama\" \"pnpm run start:runtime\" \"pnpm run start:ui\"",
-    "start:all:openrouter": "cross-env COPILOT_MODEL_PROVIDER=openrouter concurrently -k -n runtime,ui -c blue,green \"pnpm run start:runtime\" \"pnpm run start:ui\"",
+    "dev": "concurrently -k -n runtime,ui -c blue,green \"pnpm run start:runtime\" \"pnpm run start:ui\"",
     "build": "ng build",
     "start": "tsx server/db/migrate.ts && tsx server/index.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx server/db/migrate.ts",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "test:integration": "playwright test --config playwright.config.ts"
+    "test": "ng test"
   },
   "private": true,
   "packageManager": "pnpm@10.33.4",
@@ -44,7 +41,6 @@
     "@angular/build": "^22.2.2",
     "@angular/cli": "^22.2.2",
     "@angular/compiler-cli": "^22.2.3",
-    "@playwright/test": "^1.64.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^26.6.5",
     "concurrently": "^10.0.6",

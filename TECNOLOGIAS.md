@@ -1,6 +1,6 @@
 # Tecnologías aplicadas en el proyecto
 
-Proyecto: **MacroQuest** (`angular-a2ui-macroquest`) — una aplicación de registro de comidas (meal log) con chat agéntico, código de ejemplo del artículo *Agentic UI with Angular and CopilotKit*. Esta rama corresponde al capítulo 6 del artículo: **Activity Messages**.
+Proyecto: **MacroTracker** (`macrotracker`): un registro de comidas (meal log) con chat agéntico. Cada usuario entra con Google y su registro se guarda en Postgres.
 
 ## 1. Frontend (SPA)
 
@@ -8,15 +8,17 @@ Proyecto: **MacroQuest** (`angular-a2ui-macroquest`) — una aplicación de regi
 |---|---|---|
 | [Angular](https://angular.dev) | 22.2 | Framework principal. Componentes standalone y estado basado en **signals** (`MacroQuestStore` mantiene el meal log en una sola signal). |
 | Angular CDK | 22.2 | Utilidades de UI (accesibilidad, comportamiento). |
-| Angular Router / Forms / HttpClient | 22.2 | Navegación, formularios e HTTP. Incluye un interceptor funcional (`mockMealsInterceptor`) para datos de comidas simulados. |
+| Angular HttpClient | 22.2 | Llamadas a la API de comidas (`MealLogApi`). |
 | RxJS | 7.8 | Programación reactiva (fijado por override de pnpm). |
 | TypeScript | ~6.0 | Lenguaje de todo el proyecto (frontend y backend). |
 
 ### Estructura del feature (`src/app/macroquest/`)
 
-- `domain/` — tipos de nutrición y cálculos puros (modelos, factorías, quest days).
-- `application/` — servicio del meal log (`MacroQuestStore`) e interceptores.
-- `ui/` — componentes Angular standalone (dashboard de macros, timeline de comidas, workbench, confirmación de borradores, actividad de análisis de comida).
+- `domain/`: tipos de nutrición y cálculos puros (modelos, factorías, días).
+- `application/`: el store del meal log (`MacroQuestStore`) y el cliente de la API (`MealLogApi`).
+- `ui/`: componentes Angular standalone (dashboard de macros, timeline de comidas, workbench, confirmación de borradores, actividad de análisis de comida).
+
+El login vive en `src/app/auth/` (`AuthService` y la pantalla `SignIn`).
 
 ## 2. Estilos
 
@@ -30,74 +32,83 @@ Proyecto: **MacroQuest** (`angular-a2ui-macroquest`) — una aplicación de regi
 
 | Tecnología | Versión | Uso |
 |---|---|---|
-| [CopilotKit Angular](https://docs.copilotkit.ai) (`@copilotkit/angular`) | 0.5 | Chat de CopilotKit en el frontend (`provideCopilotKit`, labels del chat). |
+| [CopilotKit Angular](https://docs.copilotkit.ai) (`@copilotkit/angular`) | 0.5 | Chat de CopilotKit en el frontend (`provideCopilotKit`). |
 | CopilotKit Runtime (`@copilotkit/runtime/v2`) | 1.79 | Runtime del agente en el servidor: `CopilotRuntime`, `BuiltInAgent`, `InMemoryAgentRunner`, `defineTool`. |
 | [AG-UI Protocol](https://ag-ui.com) (`@ag-ui/core`) | 1.0 | Protocolo de eventos agente↔UI (base de los *activity messages*). |
-| [Zod](https://zod.dev) | 4.6 | Validación/esquemas de los parámetros de las tools del agente (p. ej. `analyze_meal`). |
+| [Zod](https://zod.dev) | 4.6 | Validación de esquemas: parámetros de las tools del agente y cuerpo de la API de comidas (`contracts/`). |
 
 ### Agente
 
-- Un único `BuiltInAgent` de CopilotKit que responde desde un system prompt.
-- Tool de servidor `analyze_meal`: analiza una comida (imagen/descripción) y devuelve la nutrición (calorías, carbohidratos, grasas, etc.).
+- Un único `BuiltInAgent` de CopilotKit con un system prompt.
+- Tool de servidor `analyze_meal`: analiza la foto de una comida y devuelve la nutrición (calorías, proteínas, carbohidratos, grasas).
 - Middleware del agente que reenvía el progreso del análisis como **activity messages** hacia la UI (`forwardMealAnalysis`).
+- Tools de frontend para cambiar de día y una confirmación *human in the loop* antes de agregar una comida.
 
-## 4. Backend / Runtime (`server/`)
-
-| Tecnología | Versión | Uso |
-|---|---|---|
-| Node.js | (según `.nvmrc`) | Entorno de ejecución del runtime. |
-| [Hono](https://hono.dev) | 4.13 | Framework HTTP ligero: endpoint `/health`, CORS para `http://localhost:4200` y montaje del handler de CopilotKit en `/api/copilotkit`. |
-| `@hono/node-server` | 2.1 | Adaptador de Hono para Node (puerto 3210 por defecto). |
-| tsx | 4.23 | Ejecución de TypeScript con watch (`tsx watch server/index.ts`). |
-| dotenv | 18 | Carga de configuración desde `.env` (proveedor de modelo, claves, etc.). |
-
-## 5. Modelos de lenguaje (LLM)
-
-Configurable mediante `COPILOT_MODEL_PROVIDER` en `.env`:
-
-- **OpenRouter** (por defecto en el README): API compatible con OpenAI en `https://openrouter.ai/api/v1`. Modelo por defecto: `google/gemma-4-26b-a4b-it`. Requiere `OPENROUTER_API_KEY`.
-- **Local — llama.cpp**: servidor local compatible con OpenAI en `http://127.0.0.1:8080/v1` con el modelo **Gemma 4 26B (QAT)**; el script `scripts/start-llama-server.sh` descarga el modelo en el primer uso.
-
-## 6. Testing
+## 4. Backend (`server/`)
 
 | Tecnología | Versión | Uso |
 |---|---|---|
-| [Playwright](https://playwright.dev) (`@playwright/test`) | 1.64 | Tests de integración end-to-end (`tests/integration/macroquest-workflow.spec.ts`, con fixtures de fotos de comidas). |
-| `ng test` | — | Script de tests unitarios de Angular disponible en `package.json`. |
+| Node.js | 24 (`.nvmrc`) | Entorno de ejecución del servidor. |
+| [Hono](https://hono.dev) | 4.13 | Framework HTTP: `/health`, `/api/auth/*`, `/api/meals`, `/api/copilotkit/*` y, en producción, los archivos de la app Angular. |
+| `@hono/node-server` | 2.1 | Adaptador de Hono para Node (puerto 3210 por defecto, o `PORT`). |
+| tsx | 4.23 | Ejecuta el servidor TypeScript directamente (con watch en desarrollo). |
+| dotenv | 18 | Carga la configuración desde `.env`. |
 
-## 7. Herramientas de desarrollo y build
+## 5. Autenticación y base de datos
+
+| Tecnología | Versión | Uso |
+|---|---|---|
+| [Better Auth](https://www.better-auth.com) | 1.7 | Login con Google (`server/auth.ts`). Las sesiones se guardan en Postgres y se envían en una cookie. |
+| [Drizzle ORM](https://orm.drizzle.team) | 0.45 | Esquema (`server/db/schema.ts`), consultas y migraciones (`server/db/migrations`). |
+| drizzle-kit | 0.31 | Genera las migraciones SQL (`pnpm db:generate`). |
+| postgres (postgres.js) | 4.1 | Driver de Postgres. |
+| [Neon](https://neon.tech) | — | Postgres administrado. |
+
+## 6. Modelo de lenguaje (LLM)
+
+[OpenRouter](https://openrouter.ai): API compatible con OpenAI en `https://openrouter.ai/api/v1`. Modelo por defecto: `google/gemma-4-26b-a4b-it` (se cambia con `OPENROUTER_MODEL`). Requiere `OPENROUTER_API_KEY`.
+
+## 7. Deploy
+
+| Tecnología | Uso |
+|---|---|
+| Docker | `Dockerfile`: compila la app Angular y corre un solo servidor Node que la sirve junto con la API. |
+| [Render](https://render.com) | `render.yaml`: servicio web que se despliega automáticamente con cada push a `production`. Las migraciones corren al arrancar. |
+
+## 8. Herramientas de desarrollo y build
 
 | Tecnología | Versión | Uso |
 |---|---|---|
 | [pnpm](https://pnpm.io) | 10.33 | Gestor de paquetes (con overrides, `pnpm-lock.yaml`). |
-| Angular CLI / `@angular/build` | 22.2 | Build (`ng build`, builder `application` basado en esbuild) y dev server. |
-| concurrently | 10 | Orquestación de procesos: `start:all` levanta llama.cpp + runtime + UI en paralelo. |
+| Angular CLI / `@angular/build` | 22.2 | Build (`ng build`, builder `application` basado en esbuild) y dev server con proxy de `/api` (`proxy.conf.json`). |
+| concurrently | 10 | `pnpm dev` levanta el servidor y la UI en paralelo. |
+| cross-env | 10 | Variables de entorno en los scripts, para que funcionen en Windows, macOS y Linux. |
 | Prettier | 3.9 | Formateo de código (`.prettierrc`). |
 | EditorConfig | — | Convenciones de editor (`.editorconfig`). |
 | MCP (Model Context Protocol) | — | Servidor MCP `angular-cli` configurado para asistentes de código (`.mcp.json`, `.vscode/mcp.json`). |
 
-## 8. Scripts principales
+## 9. Scripts principales
 
 ```bash
-pnpm run start:ui              # Dev server de Angular (http://localhost:4200)
-pnpm run start:runtime         # Runtime CopilotKit (Hono, puerto 3210)
-pnpm run start:llama           # Servidor local llama.cpp
-pnpm run start:all             # Todo junto con modelo local
-pnpm run start:all:openrouter  # Runtime + UI usando OpenRouter
-pnpm run build                 # Build de producción
-pnpm run test:integration      # Tests Playwright
+pnpm dev              # Servidor + UI en desarrollo (http://localhost:4200)
+pnpm start:ui         # Solo el dev server de Angular
+pnpm start:runtime    # Solo el servidor (Hono, puerto 3210)
+pnpm build            # Build de producción de Angular
+pnpm start            # Producción: migraciones + servidor
+pnpm db:generate      # Generar una migración después de cambiar el esquema
+pnpm db:migrate       # Aplicar migraciones pendientes
 ```
 
-## 9. Arquitectura en resumen
+## 10. Arquitectura en resumen
 
 ```
-┌───────────────────────────┐        AG-UI / HTTP        ┌─────────────────────────────┐
-│  Angular 22 (localhost:   │ ─────────────────────────▶ │  Runtime CopilotKit (Hono,  │
-│  4200)                    │                            │  Node, puerto 3210)         │
-│  • MacroQuestStore        │ ◀───────────────────────── │  • BuiltInAgent             │
-│  • CopilotKit chat        │   activity messages        │  • Tool analyze_meal        │
-│  • UI Tailwind + daisyUI  │                            └──────────────┬──────────────┘
-└───────────────────────────┘                                           │ OpenAI-compatible API
-                                                                        ▼
-                                                        llama.cpp local u OpenRouter (Gemma 4)
+┌───────────────────────────┐    mismo origen (/api)    ┌──────────────────────────────┐
+│  Angular 22               │ ────────────────────────▶ │  Servidor Hono (Node)        │
+│  • Login con Google       │                           │  • Better Auth (/api/auth)   │
+│  • MacroQuestStore        │ ◀──────────────────────── │  • API de comidas (/api/meals)│
+│  • Chat de CopilotKit     │    AG-UI / activity msgs  │  • CopilotKit + analyze_meal │
+└───────────────────────────┘                           └──────┬─────────────────┬─────┘
+                                                               │                 │
+                                                               ▼                 ▼
+                                                      Postgres (Neon)   OpenRouter (Gemma 4)
 ```

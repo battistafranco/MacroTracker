@@ -3,9 +3,9 @@
  * It does not build an A2UI card and it does not save the meal.
  */
 import { z } from 'zod';
-import { modelApiKey, modelBaseUrl, modelName } from '../config';
-import { mealDraftSchema } from '../../contracts/meal-draft-schema';
-import { showMealAnalysis } from '../meal-analysis-activity';
+import { modelApiKey, modelBaseUrl, modelName } from './config';
+import { mealDraftSchema } from '../contracts/meal-draft-schema';
+import { showMealAnalysis } from './meal-analysis-activity';
 
 export type ToolExecutionOptions = {
   messages: Array<{ role: string; content?: unknown }>;
