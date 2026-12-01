@@ -1,15 +1,15 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { CopilotChat } from '@copilotkit/angular';
 import { AuthService } from '../../auth/auth.service';
 import { MacroQuestStore } from '../application/macro-quest-store';
+import { AccountMenu } from './account-menu';
 import { MacroDashboard } from './macro-dashboard';
 import { MealTimeline } from './meal-timeline';
 import { PresetMenus } from './preset-menus';
 
 @Component({
   selector: 'mq-shell',
-  imports: [MacroDashboard, MealTimeline, PresetMenus, CopilotChat, RouterLink],
+  imports: [AccountMenu, MacroDashboard, MealTimeline, PresetMenus, CopilotChat],
   templateUrl: './macroquest-shell.html',
 })
 export class MacroQuestShell {

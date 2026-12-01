@@ -24,7 +24,6 @@ export class MacroDashboard {
   readonly selectedMealId = input.required<string>();
   readonly dayLabel = input.required<string>();
 
-  readonly clearLog = output<void>();
   readonly mealSelected = output<string>();
 
   protected readonly ringBackground = computed(

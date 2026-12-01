@@ -15,22 +15,18 @@
         [meals]="store.activeMeals()"
         [selectedMealId]="store.selectedMealId()"
         [dayLabel]="store.dayLabel()"
-        (clearLog)="clearMealLog()"
         (mealSelected)="store.selectMeal($event)"
       >
         @if (auth.user(); as user) {
-          <div mqHeaderActions class="flex flex-wrap items-center gap-2">
-            @if (auth.isAdmin()) {
-              <a routerLink="/admin/menus" class="btn btn-ghost rounded-full border border-base-300/80">Menus</a>
-            }
-            @if (auth.isSuperAdmin()) {
-              <a routerLink="/admin/users" class="btn btn-ghost rounded-full border border-base-300/80">Users</a>
-            }
-            <span class="max-w-48 truncate text-sm text-base-content/70" [title]="user.email">{{ user.name }}</span>
-            <button type="button" class="btn btn-ghost rounded-full border border-base-300/80" (click)="auth.signOut()">
-              Sign out
-            </button>
-          </div>
+          <mq-account-menu
+            mqHeaderActions
+            [userName]="user.name"
+            [userEmail]="user.email"
+            [canManageMenus]="auth.isAdmin()"
+            [canManageUsers]="auth.isSuperAdmin()"
+            (resetLog)="clearMealLog()"
+            (signOut)="auth.signOut()"
+          />
         }
       </mq-dashboard>
 
