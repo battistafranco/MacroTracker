@@ -8,6 +8,13 @@
       "when": 1795730536909,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795799595312,
+      "tag": "0001_roles_and_menus",
+      "breakpoints": true
     }
   ]
 }

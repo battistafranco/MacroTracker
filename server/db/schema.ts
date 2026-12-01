@@ -1,10 +1,12 @@
 /**
  * Database schema. The first four tables are the ones Better Auth needs
  * (users, sessions, linked Google accounts, verification tokens). `meal` holds
- * each user's meal log.
+ * each user's meal log, and `menu` the preset menus admins manage.
  */
 import { boolean, index, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import type { MealEntryPayload } from '../../contracts/meal-entry-schema';
+import type { MenuItem } from '../../contracts/menu-schema';
+import { roles } from '../../contracts/roles';
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -12,6 +14,7 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
+  role: text('role', { enum: roles }).notNull().default('user'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
@@ -86,3 +89,13 @@ export const meal = pgTable(
   },
   (table) => [index('meal_user_captured_idx').on(table.userId, table.capturedAt)],
 );
+
+export const menu = pgTable('menu', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  description: text('description').notNull(),
+  active: boolean('active').notNull().default(true),
+  items: jsonb('items').$type<MenuItem[]>().notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});

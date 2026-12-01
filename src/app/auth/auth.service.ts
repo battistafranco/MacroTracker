@@ -1,10 +1,12 @@
 import { Service, computed, signal } from '@angular/core';
 import { createAuthClient } from 'better-auth/client';
+import { hasRole, type Role } from '../../../contracts/roles';
 
 export interface SignedInUser {
   name: string;
   email: string;
   image?: string | null;
+  role: Role;
 }
 
 type AuthState =
@@ -24,14 +26,16 @@ export class AuthService {
     const state = this.state();
     return state.status === 'signed-in' ? state.user : undefined;
   });
+  readonly role = computed(() => this.user()?.role);
+  readonly isAdmin = computed(() => hasRole(this.role(), 'admin'));
+  readonly isSuperAdmin = computed(() => hasRole(this.role(), 'super_admin'));
   readonly error = computed(() => {
     const state = this.state();
     return state.status === 'signed-out' ? state.error : undefined;
   });
 
-  constructor() {
-    void this.loadSession();
-  }
+  /** Resolves once we know whether someone is signed in (route guards wait for it). */
+  readonly ready: Promise<void> = this.loadSession();
 
   async signInWithGoogle(): Promise<void> {
     const { error } = await this.client.signIn.social({ provider: 'google', callbackURL: '/' });
@@ -47,15 +51,20 @@ export class AuthService {
   }
 
   private async loadSession(): Promise<void> {
-    const { data, error } = await this.client.getSession();
-    if (error || !data) {
+    try {
+      const response = await fetch('/api/me');
+      if (response.status === 401) {
+        this.state.set({ status: 'signed-out' });
+        return;
+      }
+      if (!response.ok) throw new Error(`GET /api/me failed with ${response.status}`);
+      this.state.set({ status: 'signed-in', user: (await response.json()) as SignedInUser });
+    } catch (error) {
+      console.error(error);
       this.state.set({
         status: 'signed-out',
-        error: error ? 'Could not check your session. Refresh to try again.' : undefined,
+        error: 'Could not check your session. Refresh to try again.',
       });
-      return;
     }
-    const { name, email, image } = data.user;
-    this.state.set({ status: 'signed-in', user: { name, email, image } });
   }
 }

@@ -1,6 +1,6 @@
 # MacroTracker
 
-A meal log with an AI chat. Sign in with Google, send a photo of your meal, and the agent estimates its calories, protein, carbs, and fat. You confirm the meal before it is added to your log.
+A meal log with an AI chat. Sign in with Google, send a photo of your meal, and the agent estimates its calories, protein, carbs, and fat. You confirm the meal before it is added to your log. Admins can also set up preset menus that anyone adds to their log with one click.
 
 Built with Angular 22, CopilotKit (AG-UI), Hono, Better Auth, Drizzle, and Postgres. The model runs on [OpenRouter](https://openrouter.ai). See [TECNOLOGIAS.md](TECNOLOGIAS.md) for the full stack.
 
@@ -26,6 +26,7 @@ BETTER_AUTH_SECRET=     # a long random string
 BETTER_AUTH_URL=http://localhost:4200
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
+SUPER_ADMIN_EMAILS=you@gmail.com   # comma-separated
 ```
 
 To generate `BETTER_AUTH_SECRET`:
@@ -34,7 +35,17 @@ To generate `BETTER_AUTH_SECRET`:
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-### 3. Run locally
+### 3. Roles
+
+| Role | Can |
+|---|---|
+| User | Log meals, use the chat, add preset menus to the log |
+| Admin | Also create, edit, deactivate, and delete preset menus (`/admin/menus`) |
+| Super Admin | Also change other users' roles (`/admin/users`) |
+
+Everyone who signs in starts as User. Emails in `SUPER_ADMIN_EMAILS` are always Super Admin; use it for the first one, then promote others from `/admin/users`.
+
+### 4. Run locally
 
 ```sh
 pnpm install

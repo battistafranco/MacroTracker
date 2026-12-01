@@ -1,6 +1,6 @@
 @switch (auth.status()) {
   @case ('signed-in') {
-    <mq-shell />
+    <router-outlet />
   }
   @case ('signed-out') {
     <mq-sign-in />

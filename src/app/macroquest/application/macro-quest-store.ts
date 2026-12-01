@@ -13,6 +13,8 @@ import {
   ServingChange,
 } from '../domain/macroquest.models';
 import { createMeal } from '../domain/meal.factory';
+import { menuToMealDraft, presetMenuSource } from '../domain/preset-menu';
+import { PresetMenu } from '../../../../contracts/menu-schema';
 import {
   clamp,
   getDailyTotals,
@@ -23,6 +25,7 @@ import {
 } from '../domain/nutrition';
 import { formatQuestDay, questDate, shiftQuestDate } from '../domain/quest-day';
 import { MealLogApi } from './meal-log-api';
+import { MenusApi } from './menus-api';
 
 /** Edits like typing servings are saved once they pause for this long. */
 const saveDelayMs = 400;
@@ -47,6 +50,8 @@ const initialState: MacroQuestState = {
 @Service()
 export class MacroQuestStore {
   private readonly api = inject(MealLogApi);
+  private readonly menusApi = inject(MenusApi);
+  private readonly menuList = signal<PresetMenu[]>([]);
   private readonly state = signal(initialState);
   private readonly pendingSaves = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly syncErrorMessage = signal('');
@@ -71,6 +76,9 @@ export class MacroQuestStore {
   readonly macroScore = computed(() => getMacroScore(this.goals(), this.dailyTotals()));
   readonly dayLabel = computed(() => formatQuestDay(this.activeDate()));
   readonly canGoNextDay = computed(() => this.activeDate() < questDate());
+
+  /** Active preset menus, for one-click adding. */
+  readonly menus = this.menuList.asReadonly();
 
   readonly mealPhotoAttachments = {
     enabled: true,
@@ -133,8 +141,21 @@ export class MacroQuestStore {
     this.showDay(next);
   }
 
-  applyMealDraft(input: MealDraft): MealEntry {
-    const meal = createMeal(input);
+  /** Reloads the preset menus (they can change while the app is open). */
+  loadMenus(): void {
+    this.menusApi.list().subscribe({
+      next: (menus) => this.menuList.set(menus),
+      error: (error) => this.handleSyncError(error, 'Could not load the menus. Refresh to try again.'),
+    });
+  }
+
+  /** Adds a preset menu to today's log as a draft and selects it. */
+  addMenuToLog(menu: PresetMenu): MealEntry {
+    return this.applyMealDraft(menuToMealDraft(menu), presetMenuSource);
+  }
+
+  applyMealDraft(input: MealDraft, source?: string): MealEntry {
+    const meal = createMeal(input, source);
     this.patchState({
       meals: [meal, ...this.meals()],
       selectedMealId: meal.id,

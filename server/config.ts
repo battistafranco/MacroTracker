@@ -31,6 +31,14 @@ export const authSecret = requireEnv("BETTER_AUTH_SECRET");
 export const googleClientId = requireEnv("GOOGLE_CLIENT_ID");
 export const googleClientSecret = requireEnv("GOOGLE_CLIENT_SECRET");
 
+/** Comma-separated emails that are always Super Admin. */
+export const superAdminEmails = new Set(
+  (process.env.SUPER_ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
+);
+
 /** Built Angular app. Served by this runtime when the folder exists. */
 export const staticDir =
   process.env.STATIC_DIR?.trim() || "dist/macrotracker/browser";

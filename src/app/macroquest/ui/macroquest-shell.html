@@ -19,7 +19,13 @@
         (mealSelected)="store.selectMeal($event)"
       >
         @if (auth.user(); as user) {
-          <div mqHeaderActions class="flex items-center gap-2">
+          <div mqHeaderActions class="flex flex-wrap items-center gap-2">
+            @if (auth.isAdmin()) {
+              <a routerLink="/admin/menus" class="btn btn-ghost rounded-full border border-base-300/80">Menus</a>
+            }
+            @if (auth.isSuperAdmin()) {
+              <a routerLink="/admin/users" class="btn btn-ghost rounded-full border border-base-300/80">Users</a>
+            }
             <span class="max-w-48 truncate text-sm text-base-content/70" [title]="user.email">{{ user.name }}</span>
             <button type="button" class="btn btn-ghost rounded-full border border-base-300/80" (click)="auth.signOut()">
               Sign out
@@ -31,6 +37,12 @@
       @if (store.syncError(); as error) {
         <div role="alert" class="alert alert-error">{{ error }}</div>
       }
+
+      <mq-preset-menus
+        [menus]="store.menus()"
+        [canManage]="auth.isAdmin()"
+        (menuSelected)="store.addMenuToLog($event)"
+      />
 
       <mq-meal-timeline
         [meals]="store.activeMeals()"

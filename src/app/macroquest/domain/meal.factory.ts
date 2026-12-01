@@ -16,11 +16,11 @@ function normalizeFoodItem(item: FoodItem): FoodItem {
   };
 }
 
-export function createMeal(input: MealDraft): MealEntry {
+export function createMeal(input: MealDraft, source = 'Agent estimate'): MealEntry {
   return {
     id: createId('meal'),
     title: input.title,
-    source: 'Agent estimate',
+    source,
     capturedAt: new Date().toISOString(),
     status: 'draft',
     notes: input.notes ?? 'Review portions before confirming.',

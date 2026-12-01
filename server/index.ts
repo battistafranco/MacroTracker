@@ -14,6 +14,8 @@ import { agent } from './agent';
 import { auth, requireUser, type AuthVariables } from './auth';
 import { modelName, port, staticDir } from './config';
 import { mealsApi } from './meals-api';
+import { menusApi } from './menus-api';
+import { meApi, usersApi } from './users-api';
 
 const runtime = new CopilotRuntime({
   agents: { default: agent },
@@ -32,7 +34,10 @@ app.get('/health', (c) =>
 
 app.on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw));
 
+app.route('/api/me', meApi);
 app.route('/api/meals', mealsApi);
+app.route('/api/menus', menusApi);
+app.route('/api/users', usersApi);
 
 const copilotHandler = createCopilotRuntimeHandler({
   runtime,

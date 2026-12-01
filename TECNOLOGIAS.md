@@ -8,7 +8,9 @@ Proyecto: **MacroTracker** (`macrotracker`): un registro de comidas (meal log) c
 |---|---|---|
 | [Angular](https://angular.dev) | 22.2 | Framework principal. Componentes standalone y estado basado en **signals** (`MacroQuestStore` mantiene el meal log en una sola signal). |
 | Angular CDK | 22.2 | Utilidades de UI (accesibilidad, comportamiento). |
-| Angular HttpClient | 22.2 | Llamadas a la API de comidas (`MealLogApi`). |
+| Angular HttpClient | 22.2 | Llamadas a la API (`MealLogApi`, `MenusApi`). |
+| Angular Router | 22.2 | Rutas: registro (`/`), admin de menús y de usuarios (carga diferida, con `roleGuard`). |
+| Angular Reactive Forms | 22.2 | Formulario del ABM de menús (`FormArray` para los alimentos). |
 | RxJS | 7.8 | Programación reactiva (fijado por override de pnpm). |
 | TypeScript | ~6.0 | Lenguaje de todo el proyecto (frontend y backend). |
 
@@ -18,7 +20,7 @@ Proyecto: **MacroTracker** (`macrotracker`): un registro de comidas (meal log) c
 - `application/`: el store del meal log (`MacroQuestStore`) y el cliente de la API (`MealLogApi`).
 - `ui/`: componentes Angular standalone (dashboard de macros, timeline de comidas, workbench, confirmación de borradores, actividad de análisis de comida).
 
-El login vive en `src/app/auth/` (`AuthService` y la pantalla `SignIn`).
+El login vive en `src/app/auth/` (`AuthService`, la pantalla `SignIn` y `roleGuard`). Las pantallas de administración, en `src/app/admin/`.
 
 ## 2. Estilos
 
@@ -58,11 +60,15 @@ El login vive en `src/app/auth/` (`AuthService` y la pantalla `SignIn`).
 
 | Tecnología | Versión | Uso |
 |---|---|---|
-| [Better Auth](https://www.better-auth.com) | 1.7 | Login con Google (`server/auth.ts`). Las sesiones se guardan en Postgres y se envían en una cookie. |
+| [Better Auth](https://www.better-auth.com) | 1.7 | Login con Google (`server/auth.ts`). Las sesiones se guardan en Postgres y se envían en una cookie. Campo extra `role` en el usuario. |
 | [Drizzle ORM](https://orm.drizzle.team) | 0.45 | Esquema (`server/db/schema.ts`), consultas y migraciones (`server/db/migrations`). |
 | drizzle-kit | 0.31 | Genera las migraciones SQL (`pnpm db:generate`). |
 | postgres (postgres.js) | 4.1 | Driver de Postgres. |
 | [Neon](https://neon.tech) | — | Postgres administrado. |
+
+### Roles
+
+Tres niveles, definidos en `contracts/roles.ts`: **User** (registra comidas y usa los menús), **Admin** (además, ABM de menús) y **Super Admin** (además, asigna roles). El servidor los controla con `requireRole`; los emails de `SUPER_ADMIN_EMAILS` son siempre Super Admin.
 
 ## 6. Modelo de lenguaje (LLM)
 
