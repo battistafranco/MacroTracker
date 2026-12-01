@@ -1,175 +1,191 @@
-<main class="min-h-dvh bg-base-200 text-base-content">
-  <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-8 sm:px-8 sm:py-10">
-    <header class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <p class="text-xs font-bold uppercase tracking-[0.18em] text-base-content/50">Admin</p>
-        <h1 class="text-4xl font-black tracking-tight">Menus</h1>
-      </div>
-      <div class="flex gap-2">
-        <a routerLink="/" class="btn btn-ghost rounded-full border border-base-300/80">Back to log</a>
-        @if (editingId() === null) {
-          <button type="button" class="btn btn-primary rounded-full" (click)="newMenu()">New menu</button>
-        }
-      </div>
-    </header>
-
-    <p class="sr-only" aria-live="polite">{{ status() }}</p>
-    @if (error()) {
-      <div role="alert" class="alert alert-error">{{ error() }}</div>
-    }
-
-    @if (editingId() !== null) {
-      <form class="card mq-card" [formGroup]="form" (ngSubmit)="save()" aria-labelledby="menu-form-title">
-        <div class="card-body gap-4 p-6">
-          <h2 id="menu-form-title" class="text-2xl font-black">
-            {{ editingId() ? 'Edit menu' : 'New menu' }}
-          </h2>
-
-          <div class="grid gap-4 sm:grid-cols-2">
-            <label class="form-control flex flex-col gap-1">
-              <span class="text-sm font-semibold">Name</span>
-              <input
-                class="input input-bordered w-full"
-                formControlName="name"
-                [attr.aria-invalid]="invalid('name')"
-                required
-              />
-              @if (invalid('name')) {
-                <span class="text-sm text-error">Enter a name (up to 100 characters).</span>
-              }
-            </label>
-            <label class="flex items-center gap-3 self-end pb-3">
-              <input type="checkbox" class="toggle toggle-primary" formControlName="active" />
-              <span class="text-sm font-semibold">Active (shown to users)</span>
-            </label>
-          </div>
-
-          <label class="form-control flex flex-col gap-1">
-            <span class="text-sm font-semibold">Description</span>
-            <textarea class="textarea textarea-bordered w-full" rows="2" formControlName="description"></textarea>
-          </label>
-
-          <fieldset class="flex flex-col gap-3" formArrayName="items">
-            <legend class="mb-2 text-sm font-semibold">Foods</legend>
-            @for (item of items.controls; track item; let i = $index) {
-              <div
-                class="grid grid-cols-2 gap-2 rounded-xl border border-base-300 p-3 sm:grid-cols-4 lg:grid-cols-8"
-                [formGroupName]="i"
-                role="group"
-                [attr.aria-label]="'Food ' + (i + 1)"
-              >
-                <label class="col-span-2 flex flex-col gap-1">
-                  <span class="text-xs">Food</span>
-                  <input class="input input-bordered input-sm" formControlName="name" required
-                    [attr.aria-invalid]="invalid('items.' + i + '.name')" />
-                </label>
-                <label class="col-span-2 flex flex-col gap-1">
-                  <span class="text-xs">Portion</span>
-                  <input class="input input-bordered input-sm" formControlName="servingLabel" required
-                    [attr.aria-invalid]="invalid('items.' + i + '.servingLabel')" />
-                </label>
-                <label class="flex flex-col gap-1">
-                  <span class="text-xs">Servings</span>
-                  <input class="input input-bordered input-sm" type="number" min="0.1" max="20" step="0.1"
-                    formControlName="servings" [attr.aria-invalid]="invalid('items.' + i + '.servings')" />
-                </label>
-                <label class="flex flex-col gap-1">
-                  <span class="text-xs">kcal</span>
-                  <input class="input input-bordered input-sm" type="number" min="0"
-                    formControlName="calories" [attr.aria-invalid]="invalid('items.' + i + '.calories')" />
-                </label>
-                <div class="col-span-2 grid grid-cols-3 gap-2 lg:col-span-2">
-                  <label class="flex flex-col gap-1">
-                    <span class="text-xs">Protein g</span>
-                    <input class="input input-bordered input-sm" type="number" min="0"
-                      formControlName="protein" [attr.aria-invalid]="invalid('items.' + i + '.protein')" />
-                  </label>
-                  <label class="flex flex-col gap-1">
-                    <span class="text-xs">Carbs g</span>
-                    <input class="input input-bordered input-sm" type="number" min="0"
-                      formControlName="carbs" [attr.aria-invalid]="invalid('items.' + i + '.carbs')" />
-                  </label>
-                  <label class="flex flex-col gap-1">
-                    <span class="text-xs">Fat g</span>
-                    <input class="input input-bordered input-sm" type="number" min="0"
-                      formControlName="fat" [attr.aria-invalid]="invalid('items.' + i + '.fat')" />
-                  </label>
-                </div>
-                <div class="col-span-2 flex justify-end sm:col-span-4 lg:col-span-8">
-                  <button
-                    type="button"
-                    class="btn btn-ghost btn-xs"
-                    [disabled]="items.length === 1"
-                    [attr.aria-label]="'Remove food ' + (i + 1)"
-                    (click)="removeItem(i)"
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-            }
-            <p class="text-xs text-base-content/60">Calories and macros are per serving.</p>
-            <button type="button" class="btn btn-ghost btn-sm self-start border border-base-300" (click)="addItem()">
-              Add food
-            </button>
-          </fieldset>
-
-          <div class="flex gap-2">
-            <button type="submit" class="btn btn-primary rounded-full" [disabled]="saving()">
-              {{ saving() ? 'Saving…' : 'Save menu' }}
-            </button>
-            <button type="button" class="btn btn-ghost rounded-full" (click)="cancel()">Cancel</button>
-          </div>
+<main class="macro-shell min-h-dvh bg-base-200 text-base-content">
+  <div
+    class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8 sm:py-10 xl:h-dvh xl:w-max xl:max-w-full xl:flex-row xl:items-stretch xl:overflow-hidden"
+  >
+    <div class="flex w-full min-w-0 flex-col gap-6 xl:w-[64rem] xl:shrink xl:overflow-y-auto">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.18em] text-base-content/50">Admin</p>
+          <h1 class="text-4xl font-black tracking-tight">Menus</h1>
         </div>
-      </form>
-    }
+        <div class="flex gap-2">
+          <a routerLink="/" class="btn btn-ghost rounded-full border border-base-300/80">Back to log</a>
+          @if (editingId() === null) {
+            <button type="button" class="btn btn-primary rounded-full" (click)="newMenu()">New menu</button>
+          }
+        </div>
+      </header>
 
-    <section class="card mq-card" aria-labelledby="menu-list-title">
-      <div class="card-body gap-3 p-6">
-        <h2 id="menu-list-title" class="text-2xl font-black">All menus</h2>
-        @if (loading()) {
-          <span class="loading loading-spinner" aria-label="Loading menus"></span>
-        } @else if (menus().length === 0) {
-          <p class="text-sm text-base-content/60">No menus yet. Create the first one with "New menu".</p>
-        } @else {
-          <div class="overflow-x-auto">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th scope="col">Name</th>
-                  <th scope="col">Calories</th>
-                  <th scope="col">Status</th>
-                  <th scope="col"><span class="sr-only">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (menu of menus(); track menu.id) {
-                  <tr>
-                    <th scope="row" class="font-semibold">{{ menu.name }}</th>
-                    <td>{{ menuTotals(menu).calories }} kcal</td>
-                    <td>
-                      <span class="badge" [class.badge-success]="menu.active" [class.badge-ghost]="!menu.active">
-                        {{ menu.active ? 'Active' : 'Inactive' }}
-                      </span>
-                    </td>
-                    <td>
-                      <div class="flex flex-wrap justify-end gap-1">
-                        <button type="button" class="btn btn-ghost btn-xs" [disabled]="saving()"
-                          [attr.aria-label]="'Edit ' + menu.name" (click)="edit(menu)">Edit</button>
-                        <button type="button" class="btn btn-ghost btn-xs" [disabled]="saving()"
-                          [attr.aria-label]="(menu.active ? 'Deactivate ' : 'Activate ') + menu.name"
-                          (click)="toggleActive(menu)">{{ menu.active ? 'Deactivate' : 'Activate' }}</button>
-                        <button type="button" class="btn btn-ghost btn-xs text-error" [disabled]="saving()"
-                          [attr.aria-label]="'Delete ' + menu.name" (click)="remove(menu)">Delete</button>
-                      </div>
-                    </td>
-                  </tr>
+      <p class="sr-only" aria-live="polite">{{ status() }}</p>
+      @if (error()) {
+        <div role="alert" class="alert alert-error">{{ error() }}</div>
+      }
+      @if (store.syncError(); as syncError) {
+        <div role="alert" class="alert alert-error">{{ syncError }}</div>
+      }
+
+      @if (editingId() !== null) {
+        <form class="card mq-card" [formGroup]="form" (ngSubmit)="save()" aria-labelledby="menu-form-title">
+          <div class="card-body gap-4 p-6">
+            <h2 id="menu-form-title" class="text-2xl font-black">
+              {{ editingId() ? 'Edit menu' : 'New menu' }}
+            </h2>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label class="form-control flex flex-col gap-1">
+                <span class="text-sm font-semibold">Name</span>
+                <input
+                  class="input input-bordered w-full"
+                  formControlName="name"
+                  [attr.aria-invalid]="invalid('name')"
+                  required
+                />
+                @if (invalid('name')) {
+                  <span class="text-sm text-error">Enter a name (up to 100 characters).</span>
                 }
-              </tbody>
-            </table>
+              </label>
+              <label class="flex items-center gap-3 self-end pb-3">
+                <input type="checkbox" class="toggle toggle-primary" formControlName="active" />
+                <span class="text-sm font-semibold">Active (shown to users)</span>
+              </label>
+            </div>
+
+            <label class="form-control flex flex-col gap-1">
+              <span class="text-sm font-semibold">Description</span>
+              <textarea class="textarea textarea-bordered w-full" rows="2" formControlName="description"></textarea>
+            </label>
+
+            <fieldset class="flex flex-col gap-3" formArrayName="items">
+              <legend class="mb-2 text-sm font-semibold">Foods</legend>
+              @for (item of items.controls; track item; let i = $index) {
+                <div
+                  class="grid grid-cols-2 gap-2 rounded-xl border border-base-300 p-3 sm:grid-cols-4 lg:grid-cols-8 xl:grid-cols-4 2xl:grid-cols-8"
+                  [formGroupName]="i"
+                  role="group"
+                  [attr.aria-label]="'Food ' + (i + 1)"
+                >
+                  <label class="col-span-2 flex flex-col gap-1">
+                    <span class="text-xs">Food</span>
+                    <input class="input input-bordered input-sm" formControlName="name" required
+                      [attr.aria-invalid]="invalid('items.' + i + '.name')" />
+                  </label>
+                  <label class="col-span-2 flex flex-col gap-1">
+                    <span class="text-xs">Portion</span>
+                    <input class="input input-bordered input-sm" formControlName="servingLabel" required
+                      [attr.aria-invalid]="invalid('items.' + i + '.servingLabel')" />
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="text-xs">Servings</span>
+                    <input class="input input-bordered input-sm" type="number" min="0.1" max="20" step="0.1"
+                      formControlName="servings" [attr.aria-invalid]="invalid('items.' + i + '.servings')" />
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="text-xs">kcal</span>
+                    <input class="input input-bordered input-sm" type="number" min="0"
+                      formControlName="calories" [attr.aria-invalid]="invalid('items.' + i + '.calories')" />
+                  </label>
+                  <div class="col-span-2 grid grid-cols-3 gap-2 lg:col-span-2">
+                    <label class="flex flex-col gap-1">
+                      <span class="text-xs">Protein g</span>
+                      <input class="input input-bordered input-sm" type="number" min="0"
+                        formControlName="protein" [attr.aria-invalid]="invalid('items.' + i + '.protein')" />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                      <span class="text-xs">Carbs g</span>
+                      <input class="input input-bordered input-sm" type="number" min="0"
+                        formControlName="carbs" [attr.aria-invalid]="invalid('items.' + i + '.carbs')" />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                      <span class="text-xs">Fat g</span>
+                      <input class="input input-bordered input-sm" type="number" min="0"
+                        formControlName="fat" [attr.aria-invalid]="invalid('items.' + i + '.fat')" />
+                    </label>
+                  </div>
+                  <div class="col-span-2 flex justify-end sm:col-span-4 lg:col-span-8 xl:col-span-4 2xl:col-span-8">
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-xs"
+                      [disabled]="items.length === 1"
+                      [attr.aria-label]="'Remove food ' + (i + 1)"
+                      (click)="removeItem(i)"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              }
+              <p class="text-xs text-base-content/60">Calories and macros are per serving.</p>
+              <button type="button" class="btn btn-ghost btn-sm self-start border border-base-300" (click)="addItem()">
+                Add food
+              </button>
+            </fieldset>
+
+            <div class="flex gap-2">
+              <button type="submit" class="btn btn-primary rounded-full" [disabled]="saving()">
+                {{ saving() ? 'Saving…' : 'Save menu' }}
+              </button>
+              <button type="button" class="btn btn-ghost rounded-full" (click)="cancel()">Cancel</button>
+            </div>
           </div>
-        }
+        </form>
+      }
+
+      <section class="card mq-card" aria-labelledby="menu-list-title">
+        <div class="card-body gap-3 p-6">
+          <h2 id="menu-list-title" class="text-2xl font-black">All menus</h2>
+          @if (loading()) {
+            <span class="loading loading-spinner" aria-label="Loading menus"></span>
+          } @else if (menus().length === 0) {
+            <p class="text-sm text-base-content/60">No menus yet. Create the first one with "New menu".</p>
+          } @else {
+            <div class="overflow-x-auto">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Calories</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (menu of menus(); track menu.id) {
+                    <tr>
+                      <th scope="row" class="font-semibold">{{ menu.name }}</th>
+                      <td>{{ menuTotals(menu).calories }} kcal</td>
+                      <td>
+                        <span class="badge" [class.badge-success]="menu.active" [class.badge-ghost]="!menu.active">
+                          {{ menu.active ? 'Active' : 'Inactive' }}
+                        </span>
+                      </td>
+                      <td>
+                        <div class="flex flex-wrap justify-end gap-1">
+                          <button type="button" class="btn btn-ghost btn-xs" [disabled]="saving()"
+                            [attr.aria-label]="'Edit ' + menu.name" (click)="edit(menu)">Edit</button>
+                          <button type="button" class="btn btn-ghost btn-xs" [disabled]="saving()"
+                            [attr.aria-label]="(menu.active ? 'Deactivate ' : 'Activate ') + menu.name"
+                            (click)="toggleActive(menu)">{{ menu.active ? 'Deactivate' : 'Activate' }}</button>
+                          <button type="button" class="btn btn-ghost btn-xs text-error" [disabled]="saving()"
+                            [attr.aria-label]="'Delete ' + menu.name" (click)="remove(menu)">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+
+    <aside
+      class="copilot-panel flex min-h-150 w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-base-300/70 bg-base-100 shadow-xl xl:h-full xl:w-[30rem]"
+      aria-label="MacroTracker copilot"
+    >
+      <div class="min-h-0 flex-1 bg-base-100 p-3">
+        <copilot-chat [attachments]="store.mealPhotoAttachments" />
       </div>
-    </section>
+    </aside>
   </div>
 </main>

@@ -1,20 +1,25 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { CopilotChat } from '@copilotkit/angular';
 import { Observable } from 'rxjs';
 import { MenuInput, MenuItem, PresetMenu } from '../../../contracts/menu-schema';
+import { MacroQuestStore } from '../macroquest/application/macro-quest-store';
 import { MenusApi } from '../macroquest/application/menus-api';
 import { getMenuTotals } from '../macroquest/domain/preset-menu';
 
 /** Create, edit, deactivate, and delete preset menus. Admins only. */
 @Component({
   selector: 'mq-menu-admin',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [CopilotChat, ReactiveFormsModule, RouterLink],
   templateUrl: './menu-admin.html',
 })
 export class MenuAdmin {
   private readonly api = inject(MenusApi);
+  // Also registers the chat tools when this screen is opened directly.
+  protected readonly store = inject(MacroQuestStore);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly menus = signal<PresetMenu[]>([]);
@@ -35,6 +40,10 @@ export class MenuAdmin {
 
   constructor() {
     this.reload();
+    this.store.menuCreated.pipe(takeUntilDestroyed()).subscribe((menu) => {
+      this.status.set(`Created "${menu.name}".`);
+      this.reload();
+    });
   }
 
   protected get items(): FormArray {

@@ -12,7 +12,8 @@ export const agent = new BuiltInAgent({
   model: `openai/${modelName}`,
   apiKey: modelApiKey,
   prompt:
-    'You are MacroTracker, you are a food logger. Only answer questions about food and similar things.',
+    'You are MacroTracker, you are a food logger. Only answer questions about food and similar things. ' +
+    'Only admins can create preset menus: if the create_menu tool is not available, say so instead of using another tool.',
   maxSteps: 2,
   tools: [
     defineTool({

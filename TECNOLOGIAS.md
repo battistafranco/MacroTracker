@@ -45,6 +45,7 @@ El login vive en `src/app/auth/` (`AuthService`, la pantalla `SignIn` y `roleGua
 - Tool de servidor `analyze_meal`: analiza la foto de una comida y devuelve la nutrición (calorías, proteínas, carbohidratos, grasas).
 - Middleware del agente que reenvía el progreso del análisis como **activity messages** hacia la UI (`forwardMealAnalysis`).
 - Tools de frontend para cambiar de día y una confirmación *human in the loop* antes de agregar una comida.
+- Tool `create_menu` (solo Admin o más): el agente propone un menú predeterminado y se guarda recién cuando la persona lo confirma en el chat.
 
 ## 4. Backend (`server/`)
 

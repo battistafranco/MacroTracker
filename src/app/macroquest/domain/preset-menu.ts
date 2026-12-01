@@ -1,5 +1,5 @@
 import { MealDraft } from '../../../../contracts/meal-draft-schema';
-import { PresetMenu } from '../../../../contracts/menu-schema';
+import { MenuInput, PresetMenu } from '../../../../contracts/menu-schema';
 import { MacroTotals } from './macroquest.models';
 import { roundMacroTotals } from './nutrition';
 
@@ -14,7 +14,7 @@ export function menuToMealDraft(menu: PresetMenu): MealDraft {
   };
 }
 
-export function getMenuTotals(menu: PresetMenu): MacroTotals {
+export function getMenuTotals(menu: Pick<MenuInput, 'items'>): MacroTotals {
   return roundMacroTotals(
     menu.items.reduce(
       (totals, item) => ({

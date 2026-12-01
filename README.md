@@ -40,7 +40,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 | Role | Can |
 |---|---|
 | User | Log meals, use the chat, add preset menus to the log |
-| Admin | Also create, edit, deactivate, and delete preset menus (`/admin/menus`) |
+| Admin | Also create, edit, deactivate, and delete preset menus (`/admin/menus`), or ask the chat (on the log or on that page) to create one and confirm it |
 | Super Admin | Also change other users' roles (`/admin/users`) |
 
 Everyone who signs in starts as User. Emails in `SUPER_ADMIN_EMAILS` are always Super Admin; use it for the first one, then promote others from `/admin/users`.

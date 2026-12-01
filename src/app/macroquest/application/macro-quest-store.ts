@@ -1,9 +1,12 @@
 import { MealAnalysisActivity, mealAnalysisActivityContent, mealAnalysisActivityType } from '../ui/meal-analysis-activity';
 import { MealDraftConfirmation } from '../ui/meal-draft-confirmation';
+import { MenuDraftConfirmation } from '../ui/menu-draft-confirmation';
 import z from 'zod';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Service, computed, inject, signal } from '@angular/core';
 import { connectAgentContext, registerFrontendTool, registerHumanInTheLoop, registerRenderActivityMessage, type AttachmentsConfig } from '@copilotkit/angular';
+import { Observable, Subject, tap } from 'rxjs';
+import { AuthService } from '../../auth/auth.service';
 import { MealDraft, mealDraftSchema } from '../../../../contracts/meal-draft-schema';
 import {
   FoodItemEdit,
@@ -14,7 +17,7 @@ import {
 } from '../domain/macroquest.models';
 import { createMeal } from '../domain/meal.factory';
 import { menuToMealDraft, presetMenuSource } from '../domain/preset-menu';
-import { PresetMenu } from '../../../../contracts/menu-schema';
+import { MenuDraft, PresetMenu, menuDraftSchema } from '../../../../contracts/menu-schema';
 import {
   clamp,
   getDailyTotals,
@@ -55,6 +58,7 @@ export class MacroQuestStore {
   private readonly state = signal(initialState);
   private readonly pendingSaves = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly syncErrorMessage = signal('');
+  private readonly createdMenus = new Subject<PresetMenu>();
 
   /** Shown to the user when the server could not load or save the log. */
   readonly syncError = this.syncErrorMessage.asReadonly();
@@ -79,6 +83,9 @@ export class MacroQuestStore {
 
   /** Active preset menus, for one-click adding. */
   readonly menus = this.menuList.asReadonly();
+
+  /** Emits each menu created from the chat. */
+  readonly menuCreated = this.createdMenus.asObservable();
 
   readonly mealPhotoAttachments = {
     enabled: true,
@@ -113,6 +120,17 @@ export class MacroQuestStore {
       parameters: mealDraftSchema,
       component: MealDraftConfirmation,
     });
+
+    // The server checks the role too. The store is created after sign-in, so the role is known.
+    if (inject(AuthService).isAdmin()) {
+      registerHumanInTheLoop({
+        name: 'create_menu',
+        description:
+          'Create a preset menu that every user can pick from. Use it only when the user asks to create or save a menu; to log something they ate, use add_meal_to_log. Calories, protein, carbs, and fat are per serving. Estimate values the user does not give. The user reviews the menu and confirms it before it is saved. Do not say it was created unless the result has accepted: true.',
+        parameters: menuDraftSchema,
+        component: MenuDraftConfirmation,
+      });
+    }
 
     registerRenderActivityMessage({
       activityType: mealAnalysisActivityType,
@@ -152,6 +170,16 @@ export class MacroQuestStore {
   /** Adds a preset menu to today's log as a draft and selects it. */
   addMenuToLog(menu: PresetMenu): MealEntry {
     return this.applyMealDraft(menuToMealDraft(menu), presetMenuSource);
+  }
+
+  /** Creates an active preset menu (admins only) and refreshes the list. */
+  createMenu(draft: MenuDraft): Observable<PresetMenu> {
+    return this.menusApi.create({ ...draft, active: true }).pipe(
+      tap((menu) => {
+        this.loadMenus();
+        this.createdMenus.next(menu);
+      }),
+    );
   }
 
   applyMealDraft(input: MealDraft, source?: string): MealEntry {
