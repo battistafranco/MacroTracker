@@ -20,7 +20,7 @@ Built with Angular 22, CopilotKit (AG-UI), Hono, Better Auth, Drizzle, and Postg
 
 ```dotenv
 OPENROUTER_API_KEY=
-OPENROUTER_MODEL=google/gemma-4-26b-a4b-it
+OPENROUTER_MODEL=google/gemini-3.8-flash
 DATABASE_URL=postgres://user:password@host/db?sslmode=require
 BETTER_AUTH_SECRET=     # a long random string
 BETTER_AUTH_URL=http://localhost:4200

@@ -138,8 +138,8 @@
           } @else if (menus().length === 0) {
             <p class="text-sm text-base-content/60">No menus yet. Create the first one with "New menu".</p>
           } @else {
-            <div class="overflow-x-auto">
-              <table class="table">
+            <div class="overflow-x-auto rounded-2xl border border-base-300">
+              <table class="table mq-table">
                 <thead>
                   <tr>
                     <th scope="col">Name</th>
@@ -152,7 +152,7 @@
                   @for (menu of menus(); track menu.id) {
                     <tr>
                       <th scope="row" class="font-semibold">{{ menu.name }}</th>
-                      <td>{{ menuTotals(menu).calories }} kcal</td>
+                      <td class="whitespace-nowrap tabular-nums">{{ menuTotals(menu).calories }} kcal</td>
                       <td>
                         <span class="badge" [class.badge-success]="menu.active" [class.badge-ghost]="!menu.active">
                           {{ menu.active ? 'Active' : 'Inactive' }}

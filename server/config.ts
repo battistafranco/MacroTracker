@@ -46,7 +46,7 @@ export const staticDir =
 /** OpenRouter's OpenAI-compatible chat-completions API. */
 export const modelBaseUrl = "https://openrouter.ai/api/v1";
 export const modelName =
-  process.env.OPENROUTER_MODEL?.trim() || "google/gemma-4-26b-a4b-it";
+  process.env.OPENROUTER_MODEL?.trim() || "google/gemini-3.8-flash";
 export const modelApiKey = requireEnv("OPENROUTER_API_KEY");
 
 process.env.OPENAI_BASE_URL = modelBaseUrl;

@@ -3,7 +3,7 @@
 @source "./index.html";
 @plugin "daisyui" {
   themes: emerald --default, light;
-  include: button, card, badge, input, status;
+  include: alert, badge, button, card, input, loading, menu, select, status, table, textarea, toggle;
 }
 
 @layer base {
@@ -223,6 +223,11 @@
     @apply rounded-box border border-base-300 bg-base-100 px-4 py-3 leading-relaxed shadow-sm;
   }
 
+  /* A message that only calls a tool has no text: no empty bubble. */
+  .macro-shell .copilot-panel copilot-chat-assistant-message-renderer > div:empty {
+    display: none;
+  }
+
   .macro-shell .copilot-panel copilot-chat-assistant-message-renderer p {
     margin: 0;
   }
@@ -233,6 +238,15 @@
 
   .macro-shell .copilot-panel copilot-chat-input button {
     @apply rounded-lg bg-primary text-primary-content;
+  }
+
+  /* ---- Admin tables ---- */
+  .mq-table thead th {
+    @apply bg-base-200 text-xs font-bold uppercase tracking-wide text-base-content/70;
+  }
+
+  .mq-table tbody tr {
+    @apply transition-colors hover:bg-base-200/60;
   }
 
   .macro-shell .copilot-panel copilot-chat-view-disclaimer {

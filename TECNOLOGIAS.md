@@ -73,7 +73,7 @@ Tres niveles, definidos en `contracts/roles.ts`: **User** (registra comidas y us
 
 ## 6. Modelo de lenguaje (LLM)
 
-[OpenRouter](https://openrouter.ai): API compatible con OpenAI en `https://openrouter.ai/api/v1`. Modelo por defecto: `google/gemma-4-26b-a4b-it` (se cambia con `OPENROUTER_MODEL`). Requiere `OPENROUTER_API_KEY`.
+[OpenRouter](https://openrouter.ai): API compatible con OpenAI en `https://openrouter.ai/api/v1`. Modelo por defecto: `google/gemini-3.8-flash` (se cambia con `OPENROUTER_MODEL`). Requiere `OPENROUTER_API_KEY`.
 
 ## 7. Deploy
 
@@ -117,5 +117,5 @@ pnpm db:migrate       # Aplicar migraciones pendientes
 └───────────────────────────┘                           └──────┬─────────────────┬─────┘
                                                                │                 │
                                                                ▼                 ▼
-                                                      Postgres (Neon)   OpenRouter (Gemma 4)
+                                                      Postgres (Neon)   OpenRouter (Gemini)
 ```

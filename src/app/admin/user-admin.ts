@@ -43,8 +43,8 @@ interface ManagedUser {
             @if (loading()) {
               <span class="loading loading-spinner" aria-label="Loading users"></span>
             } @else {
-              <div class="overflow-x-auto">
-                <table class="table">
+              <div class="overflow-x-auto rounded-2xl border border-base-300">
+                <table class="table mq-table">
                   <thead>
                     <tr>
                       <th scope="col">Name</th>

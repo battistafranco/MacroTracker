@@ -40,6 +40,8 @@
         (menuSelected)="store.addMenuToLog($event)"
       />
 
+      <mq-recommended-meals />
+
       <mq-meal-timeline
         [meals]="store.activeMeals()"
         [dayLabel]="store.dayLabel()"

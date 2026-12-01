@@ -20,6 +20,7 @@ import { meApi, usersApi } from './users-api';
 const runtime = new CopilotRuntime({
   agents: { default: agent },
   runner: new InMemoryAgentRunner(),
+  a2ui: {}
 });
 
 const app = new Hono<{ Variables: AuthVariables }>();
