@@ -12,8 +12,11 @@ import { catalog } from '../ai/catalog';
   imports: [CopilotA2UISurface],
 })
 export class MacroQuestSurface {
-  /** Prefix of the surface ids this element shows. */
-  readonly surfaceId = input.required<string>();
+  /**
+   * Prefix of the surface ids this element shows. Not required: the cards read
+   * `hasContent()` before this element's inputs are set on the first render.
+   */
+  readonly surfaceId = input('');
   readonly action = output<A2UIClientEventMessage>();
 
   private readonly agentStore = injectAgentStore('default');
@@ -21,6 +24,7 @@ export class MacroQuestSurface {
 
   protected readonly operations = computed(() => {
     const prefix = this.surfaceId();
+    if (!prefix) return [];
     return this.agentStore()
       .messages()
       .flatMap((message) => {
