@@ -107,22 +107,28 @@
       0 22px 44px -16px var(--mq-glow, rgba(15, 23, 42, 0.28));
   }
 
-  .mq-stat[data-macro="calories"] {
+  /* Macro colors, for the dashboard cards and the generated insights. */
+  [data-macro="neutral"] {
+    --mq-a: #64748b;
+    --mq-b: #475569;
+    --mq-glow: rgba(100, 116, 139, 0.35);
+  }
+  [data-macro="calories"] {
     --mq-a: #10b981;
     --mq-b: #0d9488;
     --mq-glow: rgba(16, 185, 129, 0.45);
   }
-  .mq-stat[data-macro="protein"] {
+  [data-macro="protein"] {
     --mq-a: #6366f1;
     --mq-b: #3b82f6;
     --mq-glow: rgba(99, 102, 241, 0.45);
   }
-  .mq-stat[data-macro="carbs"] {
+  [data-macro="carbs"] {
     --mq-a: #f59e0b;
     --mq-b: #f97316;
     --mq-glow: rgba(245, 158, 11, 0.45);
   }
-  .mq-stat[data-macro="fat"] {
+  [data-macro="fat"] {
     --mq-a: #f43f5e;
     --mq-b: #ec4899;
     --mq-glow: rgba(244, 63, 94, 0.45);

@@ -15,6 +15,7 @@ import {
   MealEntry,
   ServingChange,
 } from '../domain/macroquest.models';
+import { summarizeDays } from '../domain/insights';
 import { createMeal } from '../domain/meal.factory';
 import { menuToMealDraft, presetMenuSource } from '../domain/preset-menu';
 import { MenuDraft, PresetMenu, menuDraftSchema } from '../../../../contracts/menu-schema';
@@ -80,6 +81,8 @@ export class MacroQuestStore {
   readonly macroScore = computed(() => getMacroScore(this.goals(), this.dailyTotals()));
   readonly dayLabel = computed(() => formatQuestDay(this.activeDate()));
   readonly canGoNextDay = computed(() => this.activeDate() < questDate());
+  /** The last 14 days up to today, for the generated insights. */
+  readonly insightsSummary = computed(() => summarizeDays(this.meals(), this.goals(), questDate()));
 
   /** Active preset menus, for one-click adding. */
   readonly menus = this.menuList.asReadonly();

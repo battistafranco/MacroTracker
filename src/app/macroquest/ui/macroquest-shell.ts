@@ -6,11 +6,12 @@ import { AccountMenu } from './account-menu';
 import { MacroDashboard } from './macro-dashboard';
 import { MealTimeline } from './meal-timeline';
 import { PresetMenus } from './preset-menus';
+import { Insights } from './insights';
 import { RecommendedMeals } from './recommended-meals';
 
 @Component({
   selector: 'mq-shell',
-  imports: [AccountMenu, MacroDashboard, MealTimeline, PresetMenus, RecommendedMeals, CopilotChat],
+  imports: [AccountMenu, MacroDashboard, MealTimeline, PresetMenus, Insights, RecommendedMeals, CopilotChat],
   templateUrl: './macroquest-shell.html',
 })
 export class MacroQuestShell {

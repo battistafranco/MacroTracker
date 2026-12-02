@@ -1,6 +1,6 @@
 # MacroTracker
 
-A meal log with an AI chat. Sign in with Google, send a photo of your meal, and the agent estimates its calories, protein, carbs, and fat. You confirm the meal before it is added to your log. Admins can also set up preset menus that anyone adds to their log with one click.
+A meal log with an AI chat. Sign in with Google, send a photo of your meal, and the agent estimates its calories, protein, carbs, and fat. You confirm the meal before it is added to your log. Ask the chat "How was my week?" and it builds an insights dashboard of your last 14 days with A2UI. Admins can also set up preset menus that anyone adds to their log with one click.
 
 Built with Angular 22, CopilotKit (AG-UI), Hono, Better Auth, Drizzle, and Postgres. The model runs on [OpenRouter](https://openrouter.ai). See [TECNOLOGIAS.md](TECNOLOGIAS.md) for the full stack.
 

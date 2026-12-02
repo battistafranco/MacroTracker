@@ -1,13 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
-import {
-  A2UIClientEventMessage,
-  CopilotKit,
-  connectAgentContext,
-  injectAgentStore,
-} from '@copilotkit/angular';
+import { A2UIClientEventMessage, connectAgentContext } from '@copilotkit/angular';
 import z from 'zod';
 import { mealDraftSchema } from '../../../../contracts/meal-draft-schema';
 import { addMealAction, recommendedMealsPrompt } from '../ai/recommended-meals-prompt';
+import { recommendedMealsSurface } from '../ai/surface-ids';
+import { injectA2UIActionForwarder } from '../application/a2ui-actions';
 import { MacroQuestStore } from '../application/macro-quest-store';
 import { MacroQuestSurface } from './macro-tracker-surface';
 
@@ -39,14 +36,20 @@ const recommendedMealSchema = mealDraftSchema.extend({
       @if (error()) {
         <div role="alert" class="alert alert-error mt-4">{{ error() }}</div>
       }
-      <mq-surface #surface class="mt-4 block overflow-x-auto" (action)="handleAction($event)" />
+      <mq-surface
+        #surface
+        class="mt-4 block overflow-x-auto"
+        [surfaceId]="surfaceId"
+        (action)="handleAction($event)"
+      />
     </section>
   `,
 })
 export class RecommendedMeals {
   private readonly store = inject(MacroQuestStore);
-  private readonly copilotKit = inject(CopilotKit);
-  private readonly agentStore = injectAgentStore('default');
+  private readonly forwardToAgent = injectA2UIActionForwarder();
+
+  protected readonly surfaceId = recommendedMealsSurface;
 
   protected readonly error = signal('');
   protected readonly status = signal('');
@@ -62,7 +65,10 @@ export class RecommendedMeals {
     this.error.set('');
     const { name, context } = event.userAction;
     if (name !== addMealAction) {
-      void this.forwardToAgent(event);
+      // Any other button (for example, picking a cuisine) is answered by the agent.
+      void this.forwardToAgent(event).then((answered) => {
+        if (!answered) this.error.set('The chat could not answer. Try again.');
+      });
       return;
     }
     const meal = recommendedMealSchema.safeParse(context);
@@ -73,22 +79,5 @@ export class RecommendedMeals {
     }
     this.store.applyMealDraft(meal.data);
     this.status.set(`Added ${meal.data.title} to today's log as a draft.`);
-  }
-
-  /** Any other button (for example, picking a cuisine) is answered by the agent. */
-  private async forwardToAgent(event: A2UIClientEventMessage): Promise<void> {
-    const agent = this.agentStore().agent;
-    if (agent.isRunning) return;
-    const { core } = this.copilotKit;
-    try {
-      core.setProperties({ ...core.properties, a2uiAction: event });
-      await core.runAgent({ agent });
-    } catch (error) {
-      console.error(error);
-      this.error.set('The chat could not answer. Try again.');
-    } finally {
-      const { a2uiAction: _a2uiAction, ...rest } = core.properties;
-      core.setProperties(rest);
-    }
   }
 }

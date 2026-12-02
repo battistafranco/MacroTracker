@@ -27,6 +27,10 @@ export const appConfig: ApplicationConfig = {
               message: `Ask me from which cuisine I should recommend meals.
                 After that show me a few recommendations and add an option to add them to the meal log.`,
             },
+            {
+              title: 'How was my week?',
+              message: 'How was my week? Show me an insights dashboard of my last 7 days.',
+            },
           ],
           available: 'always',
         },

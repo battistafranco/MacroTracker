@@ -1,9 +1,12 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from './auth/role.guard';
-import { MacroQuestShell } from './macroquest/ui/macroquest-shell';
 
 export const routes: Routes = [
-  { path: '', component: MacroQuestShell, title: 'MacroTracker' },
+  {
+    path: '',
+    loadComponent: () => import('./macroquest/ui/macroquest-shell').then((m) => m.MacroQuestShell),
+    title: 'MacroTracker',
+  },
   {
     path: 'admin/menus',
     canMatch: [roleGuard('admin')],

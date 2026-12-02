@@ -1,3 +1,5 @@
+import { recommendedMealsSurface } from './surface-ids';
+
 /** Sent by the "Add to log" buttons of the recommended meals. */
 export const addMealAction = 'add_meal';
 
@@ -51,7 +53,7 @@ const exampleData = {
 
 export const recommendedMealsPrompt = [
   'Always show recommended meals by calling render_a2ui with three arguments: surfaceId, components and data.',
-  'Use a new surfaceId each time, such as "recommended-meals-1".',
+  `Use a new surfaceId each time that starts with "${recommendedMealsSurface}-", such as "${recommendedMealsSurface}-1".`,
   'Copy these components exactly. Do not add, remove or change any of them, and do not add images:',
   JSON.stringify(components),
   'Put the meals in data, with this shape (numbers are per serving):',

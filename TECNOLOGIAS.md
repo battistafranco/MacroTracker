@@ -46,6 +46,7 @@ El login vive en `src/app/auth/` (`AuthService`, la pantalla `SignIn` y `roleGua
 - Middleware del agente que reenvía el progreso del análisis como **activity messages** hacia la UI (`forwardMealAnalysis`).
 - Tools de frontend para cambiar de día y una confirmación *human in the loop* antes de agregar una comida.
 - Tool `create_menu` (solo Admin o más): el agente propone un menú predeterminado y se guarda recién cuando la persona lo confirma en el chat.
+- A2UI: el agente genera superficies con `render_a2ui` usando un catálogo propio (`Grid`, `StatTile`, `MacroBar`, `BarChart`, `InsightList`). Se muestran fuera del chat con `mq-surface`, filtradas por el prefijo del `surfaceId`: recomendaciones de comidas e *Insights* (dashboard de los últimos 14 días).
 
 ## 4. Backend (`server/`)
 
